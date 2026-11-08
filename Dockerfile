@@ -6,5 +6,7 @@ COPY src/ ./src/
 COPY migrations/ ./migrations/
 COPY alembic.ini .
 COPY frontend/ ./frontend/
+COPY pytest.ini .
+ENV PYTHONPATH=/app
 EXPOSE 8000
-CMD ["python", "-c", "from src.main import app_start; app_start()"]
+CMD ["sh", "-c", "alembic upgrade head && python src/main.py"]

@@ -6,10 +6,13 @@ from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 from alembic import context
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from src.infrastructure.db.engine import Base
-from src.domain.player.entity import Player
-from src.domain.match.entity import Match
+src_path = str(Path(__file__).resolve().parent.parent / "src")
+if src_path not in sys.path:
+    sys.path.insert(0, src_path)
+
+from infrastructure.db.engine import Base 
+from infrastructure.db.models.player import PlayerModel
+from infrastructure.db.models.match import MatchModel
 
 load_dotenv()
 DB_NAME = os.getenv("MYSQL_NAME")
