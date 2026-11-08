@@ -7,9 +7,9 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from db.base import Base
-from player.entity import Player
-from match.entity import Match
+from src.infrastructure.db.engine import Base
+from src.domain.player.entity import Player
+from src.domain.match.entity import Match
 
 load_dotenv()
 DB_NAME = os.getenv("MYSQL_NAME")

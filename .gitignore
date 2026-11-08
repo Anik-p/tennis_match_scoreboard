@@ -1,3 +1,4 @@
+.tests/
 *nginx.conf
 *.gitignore
 # IDE

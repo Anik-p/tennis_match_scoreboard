@@ -1,15 +1,83 @@
-from status_points.point_match import LOVE
-from status_points.match_status_enum import MatchStatus, GameStatus
-from match.domain.score import Score
 import pytest
+from domain.match.service import MatchService
+from domain.match.entity import Match
+from domain.match.score import Score
+from domain.player.entity import Player
+from domain.enums.match_status import MatchStatus
 
-PL_1, PL_2 = "PlayerONE", "PlayerTWO"
-TEST_UUID = "test_uuid"
+class InMemoryPlayerRepo:
+    def __init__(self):
+        self._players: dict[int, Player] = {}
+        self._next_id = 1
 
-@pytest.fixture(scope="function")
-def create_score() -> Score:
-    return Score({PL_1: 0, PL_2: 0},
-                {PL_1: 0, PL_2: 0},
-                {PL_1: LOVE, PL_2: LOVE},
-                MatchStatus.ONGOING,
-                GameStatus.GAME)
+    def get_by_name(self, name: str) -> Player | None:
+        for player in self._players.values():
+            if player.name == name:
+                return player
+        return None
+
+    def get_name_by_id(self, player_id: int) -> Player | None:
+        return self._players.get(player_id)
+
+    def get_names_by_id(self, player_ids: list[int]) -> list[Player]:
+        return [self._players[pid] for pid in player_ids if pid in self._players]
+
+    def create_player(self, player: Player) -> None:
+        player.id = self._next_id
+        self._next_id += 1
+        self._players[player.id] = player
+
+class InMemoryMatchRepo:
+    def __init__(self):
+        self._matches: dict[str, Match] = {}
+
+    def add(self, match: Match) -> None:
+        self._matches[match.uuid] = match
+
+    def get_match_by_uuid(self, uuid: str) -> Match | None:
+        return self._matches.get(uuid)
+
+    def get_finished(self,
+                     player_name: str | None,
+                     page: int,
+                     per_page: int,) -> tuple[list[Match], int]:
+        
+        finished = [m for m in self._matches.values() if m.status == MatchStatus.FINISHED]
+
+        if player_name:
+            pass
+        
+        total = len(finished)
+        start = (page - 1) * per_page
+        end = start + per_page
+        return finished[start:end], total
+
+    def flush(self) -> None:
+        pass
+
+class InMemoryUoW:
+    def __init__(self):
+        self.player_repo = InMemoryPlayerRepo()
+        self.match_repo = InMemoryMatchRepo()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        pass
+
+@pytest.fixture
+def uow():
+    return InMemoryUoW()
+
+@pytest.fixture
+def match_service():
+    return MatchService()
+
+@pytest.fixture
+def sample_score():
+    return Score()
+
+@pytest.fixture
+def sample_match():
+    return Match.create(player1_id=1, player2_id=2)
