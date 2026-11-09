@@ -1,27 +1,28 @@
-# 🎾 Теннисное Табло (tennis_match_scoreboard)
+# 🎾 Tennis Match Scoreboard
+
+[![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python)](https://www.python.org/)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-green)](https://www.sqlalchemy.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-blue?logo=docker)](https://www.docker.com/)
+[![Pytest](https://img.shields.io/badge/Tests-Pytest-yellow)](https://docs.pytest.org/)
 
 Веб-приложение для подсчета счета теннисного матча. Проект реализован на чистом Python без использования веб-фреймворков (Django/FastAPI).
 
-## 🚀 Ключевые особенности и архитектура
 
-*   **Кастомный HTTP-сервер:** Написан на базе `http.server`. Реализован собственный роутинг эндпоинтов, ручная отдача статических файлов и кастомный рендеринг страниц ошибок.
-*   **Архитектурные паттерны:** Применен подход **Data Mapper / Repository** и паттерн **Unit of Work (UOW)** для изоляции бизнес-логики (`MatchService`) от деталей реализации ORM.
-*   **База данных:** Использование `SQLAlchemy 2.0` (с драйвером `PyMySQL`) для работы с MySQL. Миграции базы данных полностью автоматизированы с помощью **Alembic**.
+## Стек
 
+- Python 3.12+
+- MySQL 8.0 + SQLAlchemy 2.0 (PyMySQL)
+- Alembic (миграции)
+- Jinja2 (шаблоны)
+- Docker / Docker Compose
+- Pytest
 
-## 🛠️ Технологический стек
-
-*   **Language:** Python 3.12+
-*   **Database & ORM:** MySQL 8.0, SQLAlchemy 2.0, Alembic
-*   **Templates:** Jinja2
-*   **DevOps / Infrastructure:** Docker, Docker Compose
-*   **Testing:** Pytest
-
----
 
 ## 📦 Запуск через Docker
 
 Проект полностью контейнеризирован. Для запуска вам понадобятся только Docker и Docker Compose.
+
+
 
 ### 1. Настройка окружения
 Создайте файл `.env` в корневом каталоге проекта и заполните его по следующему шаблону:
@@ -30,7 +31,7 @@
 MYSQL_USER=root
 MYSQL_PASS=your_password
 MYSQL_HOST=db
-MYSQL_NAME=your_name
+MYSQL_NAME=tennis
 MYSQL_PORT=3306
 API_HOST=0.0.0.0
 API_PORT=8000
@@ -51,7 +52,6 @@ docker compose up --build
 
 Приложение будет доступно в браузере по адресу: **`http://127.0.0.1:8000/`**
 
----
 
 ## 🧪 Тестирование
 
@@ -63,45 +63,42 @@ docker compose up --build
 python -m pytest
 ```
 
----
-
 ## 📂 Структура проекта
 
 ```text
 
 ├── frontend/
-│   ├── static/             # Статические ресурсы приложения
-│   │   ├── css/style.css
-│   │   ├── images/
-│   │   └── js/script.js
-│   └── templates/          # HTML-шаблоны Jinja2
-│       ├── error.html
-│       ├── index.html
-│       ├── match-score.html
-│       ├── matches.html
-│       └── new-match.html
-│
+│   ├── static/          # CSS, JS, изображения
+│   └── templates/       # Jinja2-шаблоны
 ├── src/
-│   ├── db/                 # Конфигурация SQLAlchemy и подключение к БД
-│   ├── exceptions/         # Кастомные исключения приложения
-│   ├── match/              # Модуль матчей (Доменная логика, Репозитории, Scoring)
-│   ├── player/             # Модуль игроков (Доменная логика, Репозитории)
-│   ├── status_points/      # Перечисления (Enum) для статусов и очков
-│   ├── validator/          # Валидация входящих данных
-│   │
-│   ├── handlers.py         # Обработчики HTTP-запросов (Request Handlers)
-│   ├── interface.py        # Абстрактные интерфейсы компонентов
-│   ├── main.py             # Точка входа и запуск веб-сервера
-│   ├── response.py         # Формовщик запросов
-│   ├── router.py           # Маршрутизация запросов (Routing)
-│   ├── server_app.py       # Точка создания подключения
-│   └── uow.py              # Реализация паттерна Unit of Work
-│
-├── migrations/             # Миграции базы данных Alembic
-├── alembic.ini             # Конфигурация Alembic
-├── Dockerfile              # Инструкция сборки образа веб-приложения
-├── pytest.ini              # Конфигурация pytest               
-├── docker-compose.yml      # Сценарий оркестрации (MySQL + Web)
-└── requirements.txt        # Зависимости проекта
+│   ├── domain/          # Сущности, Value Objects, исключения, enums
+│   ├── application/     # Сервисы, интерфейсы (Protocol), валидаторы
+│   ├── infrastructure/  # Репозитории, UoW, модели SQLAlchemy, БД
+│   ├── web/             # Контроллеры, HTTP-сервер, роутер
+│   └── main.py          # Точка входа
+├── migrations/          # Alembic-миграции
+├── tests/
+├── docker-compose.yml
+├── Dockerfile
+├── alembic.ini
+└── requirements.txt
 
 ```
+
+## Эндпоинты
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | `/` | Главная страница |
+| GET | `/new-match` | Форма создания нового матча |
+| POST | `/new-match` | Создание матча (обработка формы) |
+| GET | `/match-score?uuid=...` | Страница счёта текущего матча |
+| POST | `/match-score?uuid=...` | Начисление очка игроку |
+| GET | `/matches` | Список завершённых матчей (с пагинацией и фильтром) |
+
+
+
+## 📚 Источники
+
+Учебный проект, созданный в рамках курса:
+[Python Backend Roadmap Сергея Жукова](https://zhukovsd.github.io/python-backend-learning-course/?spm=a2ty_o01.29997173.0.0.2d86c921j410Y5).
