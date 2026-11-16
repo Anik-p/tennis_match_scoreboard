@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set active_page = 'matches' %}
+
+{% block title %}Matches · Tennis Scoreboard{% endblock %}
+
+{% block content %}
+<h1>Matches</h1>
+
+<form class="input-container" method="get" action="/matches">
+    <input class="input-filter" name="filter_by_player_name"
+           value="{{ filter|default('', true) }}"
+           placeholder="Filter by name" type="text"
+           aria-label="Filter by player name"/>
+    <div>
+        <button class="btn-filter" type="submit">Search</button>
+    </div>
+    <div>
+        <a class="btn-filter btn-filter-link" href="/matches">Reset Filter</a>
+    </div>
+</form>
+
+<table class="table-matches">
+    <thead>
+    <tr>
+        <th scope="col">Player One</th>
+        <th scope="col">Player Two</th>
+        <th scope="col">Winner</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for m in matches %}
+    <tr class="match-row">
+        <td>{{ m.player1 }}</td>
+        <td>{{ m.player2 }}</td>
+        <td><span class="winner-name-td">{{ m.winner or "—" }}</span></td>
+    </tr>
+    {% else %}
+    <tr class="empty-row">
+        <td colspan="3" style="padding: 30px 0;">Матчи не найдены</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if pages > 1 %}
+<div class="pagination">
+    {% set qs = '&filter_by_player_name=' ~ (filter|urlencode) if filter else '' %}
+
+    {% if page > 1 %}
+    <a class="prev" href="/matches?page={{ page - 1 }}{{ qs }}" aria-label="Previous page">&lt;</a>
+    {% endif %}
+
+    {% for p in range(1, pages + 1) %}
+        {% if p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+        <a class="num-page{{ ' current' if p == page }}"
+           href="/matches?page={{ p }}{{ qs }}"
+           {% if p == page %}aria-current="page"{% endif %}>{{ p }}</a>
+        {% elif p == page - 3 or p == page + 3 %}
+        <span class="num-page-gap">…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if page < pages %}
+    <a class="next" href="/matches?page={{ page + 1 }}{{ qs }}" aria-label="Next page">&gt;</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

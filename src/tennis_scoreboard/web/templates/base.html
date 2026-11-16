@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Tennis Scoreboard{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎾</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ static_url('css/style.css') }}">
+    <script src="{{ static_url('js/app.js') }}" defer></script>
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<header class="header">
+    <section class="nav-header">
+        <div class="brand">
+            <button class="nav-toggle" type="button"
+                    aria-label="Toggle navigation"
+                    aria-controls="nav-links"
+                    aria-expanded="false">
+                <img src="{{ static_url('images/menu.png') }}" alt="" class="logo">
+            </button>
+            <span class="logo-text">🎾 Tennis Scoreboard</span>
+        </div>
+        <div>
+            <nav id="nav-links" class="nav-links">
+                <a class="nav-link {% if active_page == 'home' %}active{% endif %}"
+                   href="/" {% if active_page == 'home' %}aria-current="page"{% endif %}>Home</a>
+                <a class="nav-link {% if active_page == 'matches' %}active{% endif %}"
+                   href="/matches" {% if active_page == 'matches' %}aria-current="page"{% endif %}>Matches</a>
+            </nav>
+        </div>
+    </section>
+</header>
+
+<main>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer>
+    <div class="footer">
+        <p>&copy; Tennis Scoreboard, project from <a href="https://zhukovsd.github.io/python-backend-learning-course/">zhukovsd/python-backend-learning-course</a> roadmap.</p>
+    </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

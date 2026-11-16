@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tennis-match-scoreboard"
+version = "0.1.0"
+description = "Tennis match scoreboard (no web framework)"
+requires-python = ">=3.12"
+dependencies = [
+    "SQLAlchemy>=2.0,<3",
+    "PyMySQL[rsa]>=1.1,<2",
+    "alembic>=1.13,<2",
+    "Jinja2>=3.1,<4",
+    "python-dotenv>=1.0,<2",
+]
+
+[project.scripts]
+tennis-scoreboard = "tennis_scoreboard.main:app_start"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tennis_scoreboard"]
+
+[tool.ruff]
+line-length = 88
+src = ["src"]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"migrations/env.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: тесты, требующие запущенную MySQL и HTTP-сервер"]

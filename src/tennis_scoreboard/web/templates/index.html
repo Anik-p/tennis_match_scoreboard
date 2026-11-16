@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% set active_page = 'home' %}
+{% block title %}Tennis Scoreboard | Home{% endblock %}
+
+{% block content %}
+<h1>Welcome to Tennis Scoreboard</h1>
+<p>Manage your tennis matches, record results, and track rankings</p>
+<div class="welcome-image"></div>
+<div class="form-container center">
+    <a class="homepage-action-button btn start-match" href="/new-match">Start a new match</a>
+    <a class="homepage-action-button btn view-results" href="/matches">View match results</a>
+</div>
+{% endblock %}

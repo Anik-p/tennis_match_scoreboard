@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set code = status_code | default(500) %}
+{% block title %}{{ code }} · Tennis Scoreboard{% endblock %}
+
+{% block head_extra %}
+<style>
+    .error-page { text-align: center; padding: 4rem 1rem; max-width: 560px; margin: 0 auto; }
+    .error-page img { width: 96px; height: 96px; opacity: .85; }
+    .error-code { font-size: 5rem; line-height: 1; margin: .5rem 0; color: #2e7d32; }
+    .error-page h2 { margin: .25rem 0 1rem; }
+    .error-message { color: #555; margin-bottom: 2rem; }
+    .error-actions { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+    .error-actions a {
+        display: inline-block; padding: .6rem 1.2rem; border-radius: 8px;
+        background: #2e7d32; color: #fff; text-decoration: none;
+    }
+    .error-actions a.secondary { background: #eee; color: #333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <img src="/images/racket.png" alt="" width="96" height="96">
+
+    <h1 class="error-code">{{ code }}</h1>
+
+    <h2>
+        {% if code == 404 %}Page not found
+        {% elif code == 400 %}Bad request
+        {% elif code == 403 %}Forbidden
+        {% else %}Something went wrong{% endif %}
+    </h2>
+
+    <p class="error-message">
+        {{ message | default("An unexpected error occurred. Please try again.") }}
+    </p>
+
+    <div class="error-actions">
+        <a href="/">Back to home</a>
+        <a class="secondary" href="/matches">View matches</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,6 +1,14 @@
-.tests/
+.git
+.venv
+*.pyc
+.pytest_cache
+.ruff_cache
+dist
+build
+*.egg-info
+.env
+
 *nginx.conf
-*.gitignore
 # IDE
 .idea/
 .vscode/

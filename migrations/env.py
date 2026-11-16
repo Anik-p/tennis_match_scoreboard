@@ -1,31 +1,19 @@
-import os
-import sys
 from logging.config import fileConfig
-from pathlib import Path
-from dotenv import load_dotenv
-from sqlalchemy import engine_from_config, pool
+
 from alembic import context
+from sqlalchemy import engine_from_config, pool
 
-src_path = str(Path(__file__).resolve().parent.parent / "src")
-if src_path not in sys.path:
-    sys.path.insert(0, src_path)
+from tennis_scoreboard.config import load_settings
+from tennis_scoreboard.infrastructure.db.engine import Base
+from tennis_scoreboard.infrastructure.db.models.match import MatchModel  # noqa: F401
+from tennis_scoreboard.infrastructure.db.models.player import PlayerModel  # noqa: F401
 
-from infrastructure.db.engine import Base 
-from infrastructure.db.models.player import PlayerModel
-from infrastructure.db.models.match import MatchModel
-
-load_dotenv()
-DB_NAME = os.getenv("MYSQL_NAME")
-DB_USER = os.getenv("MYSQL_USER")
-DB_PASS = os.getenv("MYSQL_PASS")
-DB_HOST = os.getenv("MYSQL_HOST")
-DB_PORT = os.getenv("MYSQL_PORT")
-
+settings = load_settings()
 config = context.config
-
 config.set_main_option(
     "sqlalchemy.url",
-    f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    f"mysql+pymysql://{settings.db_user}:{settings.db_pass}"
+    f"@{settings.db_host}:{settings.db_port}/{settings.db_name}",
 )
 
 if config.config_file_name is not None:
@@ -33,6 +21,7 @@ if config.config_file_name is not None:
 
 
 target_metadata = Base.metadata
+
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
@@ -45,6 +34,7 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
+
 def run_migrations_online() -> None:
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
@@ -52,12 +42,10 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, 
-            target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
+
 
 if context.is_offline_mode():
     run_migrations_offline()

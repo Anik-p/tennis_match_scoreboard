@@ -7,6 +7,7 @@
 
 Веб-приложение для подсчета счета теннисного матча. Проект реализован на чистом Python без использования веб-фреймворков (Django/FastAPI).
 
+Учебный проект из [Python Backend Roadmap Сергея Жукова](https://zhukovsd.github.io/python-backend-learning-course/).
 
 ## Стек
 
@@ -14,14 +15,18 @@
 - MySQL 8.0 + SQLAlchemy 2.0 (PyMySQL)
 - Alembic (миграции)
 - Jinja2 (шаблоны)
+- [uv](https://docs.astral.sh/uv/) (менеджер зависимостей и окружения)
 - Docker / Docker Compose
-- Pytest
+- Pytest, Ruff
 
+## Требования
+
+- **для запуска в Docker:** Docker и Docker Compose
+- **для локального запуска:** [uv](https://docs.astral.sh/uv/), Python 3.12+, MySQL 8.0
 
 ## 📦 Запуск через Docker
 
 Проект полностью контейнеризирован. Для запуска вам понадобятся только Docker и Docker Compose.
-
 
 
 ### 1. Настройка окружения
@@ -45,11 +50,39 @@ docker compose up --build
 ```
 
 **Что произойдет автоматически:**
-1. Развернется и инициализируется контейнер с базой данных MySQL.
-2. Сработает встроенный `healthcheck`: веб-сервер дождется полной готовности БД.
-3. Накатятся все миграции Alembic.
-4. Запустится веб-сервер на порту `8000`.
+1. Развернётся и инициализируется контейнер MySQL.
+2. Healthcheck дождётся готовности БД.
+3. Накатятся миграции Alembic.
+4. Запустится веб-сервер на порту 8000.
 
+Приложение будет доступно в браузере по адресу: **http://127.0.0.1:8000/**
+
+## 📦 Локальный запуск через uv
+
+> Нужен запущенный MySQL. В `.env` укажите `MYSQL_HOST=127.0.0.1`
+>
+>(значение `db` работает только внутри сети Docker Compose).
+>
+
+
+
+1. Установить зависимости (uv создаст .venv по uv.lock)
+
+```bash
+uv sync
+```
+
+2. Накатить миграции (нужен запущенный MySQL и заполненный .env)
+
+```bash
+uv run alembic upgrade head
+```
+
+3. Запустить приложение
+
+```bash
+uv run tennis-scoreboard
+```
 Приложение будет доступно в браузере по адресу: **`http://127.0.0.1:8000/`**
 
 
@@ -57,31 +90,37 @@ docker compose up --build
 
 Бизнес-логика подсчета теннисных очков (геймы, сеты, тай-брейки) покрыта юнит-тестами.
 
-Для запуска тестов (локально) выполните:
+```bash
+uv run pytest 
+```
+
+Линтинг и форматирование:
 
 ```bash
-python -m pytest
+uv run ruff check .
+uv run ruff format .
 ```
 
 ## 📂 Структура проекта
 
 ```text
 
-├── frontend/
-│   ├── static/          # CSS, JS, изображения
-│   └── templates/       # Jinja2-шаблоны
 ├── src/
-│   ├── domain/          # Сущности, Value Objects, исключения, enums
-│   ├── application/     # Сервисы, интерфейсы (Protocol), валидаторы
-│   ├── infrastructure/  # Репозитории, UoW, модели SQLAlchemy, БД
-│   ├── web/             # Контроллеры, HTTP-сервер, роутер
-│   └── main.py          # Точка входа
+│   └── tennis_scoreboard/
+│       ├── domain/          # Сущности, Value Objects, исключения, enums
+│       ├── application/     # Сервисы, интерфейсы (Protocol), валидаторы
+│       ├── infrastructure/  # Репозитории, UoW, модели SQLAlchemy, БД
+│       ├── web/             # Контроллеры, HTTP-сервер, роутер, templates (Jinja2-шаблоны), static (CSS, JS, изображения)
+│       ├── config.py        # Загрузка конфига из окружения
+│       └── main.py          # Точка входа
+│
 ├── migrations/          # Alembic-миграции
 ├── tests/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── alembic.ini
-└── requirements.txt
+├── pyproject.toml
+└── uv.lock
 
 ```
 

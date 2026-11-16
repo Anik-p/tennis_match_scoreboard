@@ -1,41 +1,28 @@
-version: '3.8'
-
 services:
   db:
     image: mysql:8.0
-    restart: always
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASS}
       MYSQL_DATABASE: ${MYSQL_NAME}
-    ports:
-      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-    
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$${MYSQL_PASS}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 20
       start_period: 30s
 
   web:
     build: .
-    restart: always
+    restart: unless-stopped
+    env_file: .env
     ports:
       - "8000:8000"
-    env_file:
-      - .env
-    volumes:
-      - ./frontend:/app/frontend
     depends_on:
       db:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && python src/main.py"
-
+  
 volumes:
   mysql_data:
