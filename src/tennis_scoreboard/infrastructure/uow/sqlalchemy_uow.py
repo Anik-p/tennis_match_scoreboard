@@ -6,9 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from tennis_scoreboard.application.interfaces import (
     AbstractUnitOfWork,
-    MatchRepoFactory,
     MatchRepositoryProtocol,
-    PlayerRepoFactory,
     PlayerRepositoryProtocol,
 )
 
@@ -17,8 +15,8 @@ class SQLAlchemyUnitOfWork(AbstractUnitOfWork):
     def __init__(
         self,
         session_factory: sessionmaker,
-        player_repo_factory: PlayerRepoFactory,
-        match_repo_factory: MatchRepoFactory,
+        player_repo_factory: PlayerRepositoryProtocol,
+        match_repo_factory: MatchRepositoryProtocol,
     ):
 
         self._session_factory = session_factory
@@ -43,3 +41,6 @@ class SQLAlchemyUnitOfWork(AbstractUnitOfWork):
         finally:
             self.session.close()
             self.session = None
+
+    def flush(self) -> None:
+        self.session.flush()

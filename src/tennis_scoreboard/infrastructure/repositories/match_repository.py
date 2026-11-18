@@ -4,7 +4,7 @@ import json
 from typing import TYPE_CHECKING
 
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import aliased, defer
 
 from tennis_scoreboard.domain.match.entity import Match
 from tennis_scoreboard.domain.match.score import Score
@@ -54,6 +54,7 @@ class MatchRepository:
             .join(p2_player, MatchModel.Player2 == p2_player.ID)
             .where(MatchModel.Winner.isnot(None))
         )
+        stmt = stmt.options(defer(MatchModel.score_json))
 
         if player_name:
             like_f = f"%{player_name}%"
@@ -71,9 +72,6 @@ class MatchRepository:
         ).all()
 
         return [self._to_domain(model) for model in rows], total
-
-    def flush(self) -> None:
-        self._session.flush()
 
     def _to_domain(self, model: MatchModel) -> Match:
         score_dict = json.loads(model.score_json)

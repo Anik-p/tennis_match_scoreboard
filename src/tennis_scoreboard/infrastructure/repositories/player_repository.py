@@ -21,7 +21,7 @@ class PlayerRepository:
         self._session.flush()
         player.id = new_model.ID
 
-    def get_names_by_id(self, pl_ids: list[int]) -> list[Player]:
+    def get_by_ids(self, pl_ids: list[int]) -> list[Player]:
         if not pl_ids:
             return []
         result = (
