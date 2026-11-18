@@ -58,7 +58,7 @@ class MatchController:
     def award_point(self, params: dict[str, str]) -> Response:
         with self._session_fabric as uow:
             view = self._match_service.award_point(
-                uow, params.get("uuid"), params.get("winner_id")
+                uow, params.get("uuid"), int(params.get("winner_id"))
             )
         return Response.redirect(f"/match-score?uuid={view.uuid}")
 

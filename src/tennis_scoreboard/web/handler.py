@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from jinja2 import Environment
 
+from tennis_scoreboard.application.constants import MAX_BODY_SIZE, STATIC_PREFIXES
 from tennis_scoreboard.domain.exceptions import AppError, InfrastructureError
 from tennis_scoreboard.web.response import Response
 
@@ -21,9 +22,6 @@ if TYPE_CHECKING:
 
 
 class Handler(BaseHTTPRequestHandler):
-    MAX_BODY_SIZE = 64 * 1024
-    STATIC_PREFIXES = ("/css/", "/js/", "/images/")
-
     def __init__(
         self,
         request,
@@ -49,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             parsed = urlparse(self.path)
             url_path = unquote(parsed.path)
-            if url_path.startswith(self.STATIC_PREFIXES):
+            if url_path.startswith(STATIC_PREFIXES):
                 return self._serve_static(url_path, parsed.query)
             query_params = parse_qs(parsed.query)
             handler = self._router.resolve(parsed.path, method=method)
@@ -138,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
             length = int(raw)
         except ValueError:
             raise InfrastructureError("Некорректный Content-Length")
-        if length < 0 or length > self.MAX_BODY_SIZE:
+        if length < 0 or length > MAX_BODY_SIZE:
             raise InfrastructureError("Слишком большое тело запроса")
 
         body = self.rfile.read(length).decode("utf-8")

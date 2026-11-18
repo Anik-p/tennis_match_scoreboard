@@ -3,9 +3,9 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from tennis_scoreboard.application.interfaces.uow import AbstractUnitOfWork
+from tennis_scoreboard.application.match_service import MatchService
 from tennis_scoreboard.application.validators.validator import InputValidator
 from tennis_scoreboard.domain.enums.match_status import MatchStatus
-from tennis_scoreboard.domain.match.service import MatchService
 from tennis_scoreboard.infrastructure.db.engine import sessionmaker
 from tennis_scoreboard.infrastructure.repositories.match_repository import (
     MatchRepository,
