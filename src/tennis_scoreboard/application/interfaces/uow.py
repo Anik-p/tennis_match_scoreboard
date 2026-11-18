@@ -11,8 +11,6 @@ class AbstractUnitOfWork(Protocol):
     player_repo: PlayerRepositoryProtocol
     match_repo: MatchRepositoryProtocol
 
-    def __enter__(self) -> Self:
-        pass
-
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-        pass
+    def __enter__(self) -> Self: ...
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None: ...
+    def flush(self) -> None: ...
