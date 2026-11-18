@@ -4,7 +4,6 @@ import uuid
 from dataclasses import dataclass, field
 
 from tennis_scoreboard.domain.enums.match_status import MatchStatus
-from tennis_scoreboard.domain.exceptions import InvalidScoreTransitionError
 from tennis_scoreboard.domain.match.score import Score
 
 
@@ -27,15 +26,6 @@ class Match:
             score=Score(),
             status=MatchStatus.ONGOING,
         )
-
-    def is_finished(self) -> bool:
-        return self.status == MatchStatus.FINISHED
-
-    def finish(self, winner_id: int) -> None:
-        if self.is_finished():
-            raise InvalidScoreTransitionError("Матч уже завершен")
-        self.status = MatchStatus.FINISHED
-        self.winner_id = winner_id
 
     def apply_score(self, new_score: Score, winner_id: int) -> None:
         self.score = new_score

@@ -59,7 +59,7 @@ class Score:
 
     def _handle_tiebreak(self, points_p1: int, points_p2: int, is_p1: bool) -> Score:
         if self._is_win_tiebreak(points_p1, points_p2):
-            return self._win_game(is_p1)
+            return self._win_set(is_p1)
         return Score(
             points_p1=points_p1,
             points_p2=points_p2,

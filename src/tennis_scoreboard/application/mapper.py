@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from tennis_scoreboard.domain.match.dto import (
+from tennis_scoreboard.application.dto import (
     FinishedMatchDTO,
     MatchDTO,
     MatchesViewDTO,
