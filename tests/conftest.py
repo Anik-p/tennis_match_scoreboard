@@ -5,10 +5,10 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 import pytest
 
+from tennis_scoreboard.application.match_service import MatchService
 from tennis_scoreboard.domain.enums.match_status import MatchStatus
 from tennis_scoreboard.domain.match.entity import Match
 from tennis_scoreboard.domain.match.score import Score
-from tennis_scoreboard.domain.match.service import MatchService
 from tennis_scoreboard.domain.player.entity import Player
 from tennis_scoreboard.main import app_start
 
@@ -24,10 +24,10 @@ class InMemoryPlayerRepo:
                 return player
         return None
 
-    def get_name_by_id(self, player_id: int) -> Player | None:
+    def get_by_id(self, player_id: int) -> Player | None:
         return self._players.get(player_id)
 
-    def get_names_by_id(self, player_ids: list[int]) -> list[Player]:
+    def get_by_ids(self, player_ids: list[int]) -> list[Player]:
         return [self._players[pid] for pid in player_ids if pid in self._players]
 
     def create_player(self, player: Player) -> None:
@@ -65,9 +65,6 @@ class InMemoryMatchRepo:
         end = start + per_page
         return finished[start:end], total
 
-    def flush(self) -> None:
-        pass
-
 
 class InMemoryUoW:
     def __init__(self):
@@ -78,6 +75,9 @@ class InMemoryUoW:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
+        pass
+
+    def flush(self) -> None:
         pass
 
 

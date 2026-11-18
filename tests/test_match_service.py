@@ -75,7 +75,7 @@ def test_get_match_with_invalid_uuid(uow, match_service, invalid_uuid):
 def test_award_first_point(uow, match_service, winner_name, expected_p1, expected_p2):
     dto = match_service.new_match(uow, "Player 1", "Player 2")
     winner = uow.player_repo.get_by_name(winner_name)
-    updated = match_service.award_point(uow, dto.uuid, str(winner.id))
+    updated = match_service.award_point(uow, dto.uuid, int(winner.id))
     assert updated.points[0] == expected_p1
     assert updated.points[1] == expected_p2
 
@@ -84,7 +84,7 @@ def test_award_multiple_points(uow, match_service):
     dto = match_service.new_match(uow, "Player 1", "Player 2")
     player1 = uow.player_repo.get_by_name("Player 1")
     for _ in range(4):
-        dto = match_service.award_point(uow, dto.uuid, str(player1.id))
+        dto = match_service.award_point(uow, dto.uuid, int(player1.id))
     assert dto.games[0] == 1
     assert dto.games[1] == 0
 
@@ -103,7 +103,7 @@ def test_win_multiple_games(
     dto = match_service.new_match(uow, "Player 1", "Player 2")
     player1 = uow.player_repo.get_by_name("Player 1")
     for _ in range(points_to_win):
-        dto = match_service.award_point(uow, dto.uuid, str(player1.id))
+        dto = match_service.award_point(uow, dto.uuid, int(player1.id))
     assert dto.games[0] == expected_games_p1
     assert dto.games[1] == expected_games_p2
 
@@ -113,7 +113,7 @@ def test_full_match_flow(uow, match_service):
     player1 = uow.player_repo.get_by_name("Player 1")
     # Для победы нужно: 4 очка * 6 геймов * 2 сета = 48 очков
     for _ in range(48):
-        dto = match_service.award_point(uow, dto.uuid, str(player1.id))
+        dto = match_service.award_point(uow, dto.uuid, int(player1.id))
     assert dto.match_status == MatchStatus.FINISHED
     assert dto.winner is not None
 
@@ -122,7 +122,7 @@ def test_get_finished_matches(uow, match_service):
     dto = match_service.new_match(uow, "Player 1", "Player 2")
     player1 = uow.player_repo.get_by_name("Player 1")
     for _ in range(48):
-        dto = match_service.award_point(uow, dto.uuid, str(player1.id))
+        dto = match_service.award_point(uow, dto.uuid, int(player1.id))
     view = match_service.get_finished_matches(uow, page=1, player_name=None)
     assert view.total == 1
     assert len(view.matchs) == 1
@@ -140,6 +140,6 @@ def test_finished_matches_pagination(uow, match_service, page, expected_count):
         dto = match_service.new_match(uow, f"P{i}1", f"P{i}2")
         player1 = uow.player_repo.get_by_name(f"P{i}1")
         for _ in range(48):
-            dto = match_service.award_point(uow, dto.uuid, str(player1.id))
+            dto = match_service.award_point(uow, dto.uuid, int(player1.id))
     view = match_service.get_finished_matches(uow, page=page, player_name=None)
     assert len(view.matchs) == expected_count
