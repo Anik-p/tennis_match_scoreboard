@@ -78,11 +78,9 @@ class Handler(BaseHTTPRequestHandler):
         file_path = (root / relative).resolve()
 
         if not file_path.is_relative_to(root):
-            self._error_response(403, "Доступ запрещён")
-            return
+            return self._error_response(403, "Доступ запрещён")
         if not file_path.is_file():
-            self._error_response(404, "Файл не найден")
-            return
+            return self._error_response(404, "Файл не найден")
 
         versioned = "v" in parse_qs(query)
         self._serve_file(file_path, versioned=versioned)
@@ -156,7 +154,6 @@ class Handler(BaseHTTPRequestHandler):
         data = response.body
         if not isinstance(data, bytes):
             data = str(data).encode("utf-8")
-        self.send_response(response.status)
         self.send_header("Content-Type", response.content_type)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
