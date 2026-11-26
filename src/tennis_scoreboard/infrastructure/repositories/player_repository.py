@@ -31,12 +31,6 @@ class PlayerRepository:
         )
         return [self._to_domain(pl) for pl in result]
 
-    def get_name_by_id(self, pl_id: int) -> Player | None:
-        model = self._session.execute(
-            select(PlayerModel).where(PlayerModel.ID == pl_id)
-        ).scalar_one_or_none()
-        return self._to_domain(model)
-
     def get_by_name(self, name: str) -> Player | None:
         model = self._session.execute(
             select(PlayerModel).where(PlayerModel.Name == name)
