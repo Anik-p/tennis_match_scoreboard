@@ -14,14 +14,14 @@ class MapperMatch:
     @staticmethod
     def to_view(player_dto: list[PlayersDTO], total: int, page: int):
         return MatchesViewDTO(
-            matchs=[
+            matches=[
                 FinishedMatchDTO(
                     player1=row.name_p1, player2=row.name_p2, winner=row.winner
                 )
                 for row in player_dto
             ],
             total=total,
-            page=page,
+            pages=page,
         )
 
     @staticmethod

@@ -51,9 +51,9 @@ class FinishedMatchDTO:
 
 @dataclass
 class MatchesViewDTO:
-    matchs: list
+    matches: list
     total: int
-    page: int
+    pages: int
 
 
 def format_points(points: int, opponent_points: int, game_status: GameStatus) -> str:
