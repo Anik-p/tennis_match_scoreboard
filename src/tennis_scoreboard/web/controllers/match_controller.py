@@ -10,20 +10,20 @@ if TYPE_CHECKING:
     from jinja2 import Environment
 
     from tennis_scoreboard.application.interfaces.service import MatchServiceProtocol
+    from tennis_scoreboard.application.interfaces.uow import AbstractUnitOfWork
     from tennis_scoreboard.application.validators.validator import InputValidator
-    from tennis_scoreboard.infrastructure.uow.sqlalchemy_uow import AbstractUnitOfWork
 
 
 class MatchController:
     def __init__(
         self,
-        session_fabric: Callable[[], AbstractUnitOfWork],
+        session_factory: Callable[[], AbstractUnitOfWork],
         match_service: MatchServiceProtocol,
         validator: InputValidator,
         template_env: Environment,
     ):
 
-        self._session_fabric = session_fabric
+        self._uow_factory = session_factory
         self._match_service = match_service
         self._validator = validator
         self._template_env = template_env
@@ -46,17 +46,17 @@ class MatchController:
             return Response.html(
                 self._render("new-match.html", error=str(err)), status=err.status_code
             )
-        with self._session_fabric as uow:
+        with self._uow_factory() as uow:
             view = self._match_service.new_match(uow, name_p1, name_p2)
         return Response.redirect(f"/match-score?uuid={view.uuid}")
 
     def get_match_score(self, params: dict[str, str]) -> Response:
-        with self._session_fabric as uow:
+        with self._uow_factory() as uow:
             view = self._match_service.get_match(uow, params.get("uuid"))
         return Response.html(self._render("match-score.html", match=view))
 
     def award_point(self, params: dict[str, str]) -> Response:
-        with self._session_fabric as uow:
+        with self._uow_factory() as uow:
             view = self._match_service.award_point(
                 uow, params.get("uuid"), int(params.get("winner_id"))
             )
@@ -65,14 +65,14 @@ class MatchController:
     def get_matches(self, params: dict[str, str]) -> Response:
         page = self._to_page(params.get("page"))
         player_name = params.get("filter_by_player_name", "").strip() or None
-        with self._session_fabric as uow:
+        with self._uow_factory() as uow:
             dto = self._match_service.get_finished_matches(uow, page, player_name)
         return Response.html(
             self._render(
                 "matches.html",
-                matches=dto.matchs,
+                matches=dto.matches,
                 page=page,
-                pages=dto.page,
+                pages=dto.pages,
                 total=dto.total,
                 filter=player_name or "",
             )
