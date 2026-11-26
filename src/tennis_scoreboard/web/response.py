@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Response:
-    body: str = ""
+    body: str | bytes = ""
     status: int = 200
     content_type: str = "text/html; charset=utf-8"
     headers: dict = field(default_factory=dict)
