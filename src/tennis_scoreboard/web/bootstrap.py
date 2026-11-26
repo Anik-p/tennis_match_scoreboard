@@ -1,8 +1,8 @@
+from functools import partial
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from tennis_scoreboard.application.interfaces.uow import AbstractUnitOfWork
 from tennis_scoreboard.application.match_service import MatchService
 from tennis_scoreboard.application.validators.validator import InputValidator
 from tennis_scoreboard.domain.enums.match_status import MatchStatus
@@ -32,13 +32,13 @@ def create_app(session_factory: sessionmaker):
     env.globals["MatchStatus"] = MatchStatus
     validator = InputValidator()
     match_service = MatchService()
-    session_fabric = _create_session(session_factory)
-    controller_match = MatchController(session_fabric, match_service, validator, env)
+    uow_factory = partial(_create_session, session_factory)
+    controller_match = MatchController(uow_factory, match_service, validator, env)
     app = Application(controller_match, env, STATIC_DIR)
     return app
 
 
-def _create_session(session_factory: sessionmaker) -> AbstractUnitOfWork:
+def _create_session(session_factory: sessionmaker) -> SQLAlchemyUnitOfWork:
     return SQLAlchemyUnitOfWork(
         session_factory,
         PlayerRepository,
