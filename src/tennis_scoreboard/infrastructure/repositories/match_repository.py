@@ -36,11 +36,6 @@ class MatchRepository:
         ).scalar_one_or_none()
         return self._to_domain(model) if model else None
 
-    def get_all(self) -> list[Match]:
-        return self._to_domain(
-            self._session.execute(select(MatchModel)).scalars().all()
-        )
-
     def get_finished(
         self, player_name: str | None, page: int, per_page: int
     ) -> tuple[list[Match], int]:
@@ -49,29 +44,38 @@ class MatchRepository:
         p2_player = aliased(PlayerModel)
 
         stmt = (
-            select(MatchModel)
+            select(MatchModel.Player1, MatchModel.Player2, MatchModel.Winner)
             .join(p1_player, MatchModel.Player1 == p1_player.ID)
             .join(p2_player, MatchModel.Player2 == p2_player.ID)
             .where(MatchModel.Winner.isnot(None))
         )
-        stmt = stmt.options(defer(MatchModel.score_json))
 
         if player_name:
-            like_f = f"%{player_name}%"
+            like_f = f"%{player_name.replace('%', r'\%').replace('_', r'\_')}%"
             stmt = stmt.where(
-                or_(p1_player.Name.like(like_f), p2_player.Name.like(like_f))
+                or_(
+                    p1_player.Name.like(like_f, escape="\\"),
+                    p2_player.Name.like(like_f, escape="\\"),
+                )
             )
 
         count_stmt = select(func.count()).select_from(stmt.subquery())
         total = self._session.scalar(count_stmt) or 0
 
-        rows = self._session.scalars(
+        rows = self._session.execute(
             stmt.order_by(MatchModel.ID.desc())
             .offset((page - 1) * per_page)
             .limit(per_page)
         ).all()
+        return [self._row_to_match(row) for row in rows], total
 
-        return [self._to_domain(model) for model in rows], total
+    def _row_to_match(self, row: tuple) -> Match:
+        player1_id, player2_id, winner_id = row
+        return Match(
+            player1_id=player1_id,
+            player2_id=player2_id,
+            winner_id=winner_id,
+        )
 
     def _to_domain(self, model: MatchModel) -> Match:
         score_dict = json.loads(model.score_json)
