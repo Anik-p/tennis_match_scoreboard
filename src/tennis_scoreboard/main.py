@@ -8,7 +8,9 @@ from tennis_scoreboard.infrastructure.db.engine import (
 from tennis_scoreboard.web.bootstrap import create_app
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    encoding="utf-8",
 )
 logger = logging.getLogger(__name__)
 
