@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+from sqlalchemy.exc import OperationalError
+
 from tennis_scoreboard.application.constants import MATCHES_PER_PAGE
 from tennis_scoreboard.application.dto import MatchDTO, MatchesViewDTO
 from tennis_scoreboard.application.interfaces.uow import AbstractUnitOfWork
 from tennis_scoreboard.application.mapper import MapperMatch
 from tennis_scoreboard.domain.exceptions import (
+    InvalidScoreTransitionError,
     MatchNotFoundError,
+    PlayerAlreadyExistsError,
     PlayerIdNotFoundError,
 )
 from tennis_scoreboard.domain.match.entity import Match
@@ -21,10 +25,16 @@ class MatchService:
         player_2 = uow.player_repo.get_by_name(name_p2)
         if player_1 is None:
             player_1 = Player.create(name_p1)
-            uow.player_repo.create_player(player_1)
+            try:
+                uow.player_repo.create_player(player_1)
+            except OperationalError:
+                raise PlayerAlreadyExistsError(player_1.name) from None
         if player_2 is None:
             player_2 = Player.create(name_p2)
-            uow.player_repo.create_player(player_2)
+            try:
+                uow.player_repo.create_player(player_2)
+            except OperationalError:
+                raise PlayerAlreadyExistsError(player_2.name) from None
         uow.flush()
         match_ = Match.create(player_1.id, player_2.id)
         uow.match_repo.add(match_)
@@ -48,10 +58,10 @@ class MatchService:
         )
 
     def get_finished_matches(
-        self, uow: AbstractUnitOfWork, page: int, player_name: str | None
+        self, uow: AbstractUnitOfWork, pages: int, player_name: str | None
     ) -> MatchesViewDTO:
         matches, total = uow.match_repo.get_finished(
-            player_name, page, MATCHES_PER_PAGE
+            player_name, pages, MATCHES_PER_PAGE
         )
         pages = max(1, -(-total // MATCHES_PER_PAGE))
         players_id = set()
@@ -69,6 +79,8 @@ class MatchService:
         match_: Match = uow.match_repo.get_match_by_uuid(uuid)
         if not match_:
             raise MatchNotFoundError()
+        if winner_id not in (match_.player1_id, match_.player2_id):
+            raise InvalidScoreTransitionError("no winner id in the match")
         updated_score: Score = match_.score.award_point(winner_id, match_.player1_id)
         match_.apply_score(updated_score, winner_id)
         uow.match_repo.add(match_)
