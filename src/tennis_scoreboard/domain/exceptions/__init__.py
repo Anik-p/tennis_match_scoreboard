@@ -11,11 +11,10 @@ from .domain import (
     MatchNotFoundError,  # noqa: F401
     PlayerAlreadyExistsError,  # noqa: F401
     PlayerIdNotFoundError,  # noqa: F401
-    PlayerNotFoundError,  # noqa: F401
 )
 from .infrastructure import (
     DatabaseOperationError,  # noqa: F401
     DatabaseUnavailableError,  # noqa: F401
-    DatabaseValidatorError,  # noqa: F401
+    DataValidatorError,  # noqa: F401
 )
 from .validation import IncorrectInputNameError, MissingRequiredFieldError  # noqa: F401
