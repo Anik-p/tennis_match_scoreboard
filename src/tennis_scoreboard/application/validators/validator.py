@@ -36,7 +36,7 @@ class InputValidator:
         name_p1 = name_p1.casefold().replace("ё", "е")
         name_p2 = name_p2.casefold().replace("ё", "е")
         if name_p1 == name_p2:
-            raise IncorrectInputNameError("Никнейм игроков не должны быть одинаковыми")
+            raise IncorrectInputNameError("Players' nicknames must not be the same.")
         self._validate_name(name_p1)
         self._validate_name(name_p2)
 
@@ -44,19 +44,15 @@ class InputValidator:
         if not name:
             raise MissingRequiredFieldError()
         if len(name) < 3:
-            raise IncorrectInputNameError(
-                "Никнейм должен иметь длину не менее 3 символов"
-            )
+            raise IncorrectInputNameError("Name must be at least 3 characters long")
         if len(name) > 20:
             raise IncorrectInputNameError(
-                "Никнейм должен иметь длину не более 20 символов"
+                "Name must be no more than 20 characters long"
             )
         if not all(row.isalpha() for row in name.split()):
-            raise IncorrectInputNameError("Никнейм должнен состоять из букв")
+            raise IncorrectInputNameError("Name must contain only letters")
         if self._validate_profanity_words(name):
-            raise IncorrectInputNameError(
-                f"Введенное слово в '{name}' является нецензурным"
-            )
+            raise IncorrectInputNameError(f"The word '{name}' contains profanity")
 
     def _validate_profanity_words(self, text: str) -> bool:
         return any(re.search(rf"\b{re.escape(word)}\b", text) for word in self.words)

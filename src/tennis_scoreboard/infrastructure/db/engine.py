@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import logging
 
-logger = logging.getLogger(__name__)
-
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL, Engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from tennis_scoreboard.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class Base(DeclarativeBase):

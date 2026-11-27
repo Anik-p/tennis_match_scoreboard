@@ -44,9 +44,7 @@ class Score:
 
     def award_point(self, winner_id: int, p1_id: int) -> Score:
         if self.match_status == MatchStatus.FINISHED:
-            raise InvalidScoreTransitionError(
-                "Нельзя изменять счет в завершенном матче"
-            )
+            raise InvalidScoreTransitionError("Cannot modify score in a finished match")
 
         is_p1 = winner_id == p1_id
         new_points_p1 = self.points_p1 + (1 if is_p1 else 0)

@@ -1,12 +1,11 @@
 import logging
-
-logger = logging.getLogger(__name__)
-
 from http.server import ThreadingHTTPServer
 
 from tennis_scoreboard.web.controllers.match_controller import MatchController
 from tennis_scoreboard.web.handler import Handler
 from tennis_scoreboard.web.router import Router
+
+logger = logging.getLogger(__name__)
 
 
 class Application:
@@ -37,5 +36,5 @@ class Application:
 
     def run(self, host: str, port: int):
         server = ThreadingHTTPServer((host, port), self.create_request_handler)
-        logger.info(f"Сервер запущен на {host}:{port}")
+        logger.info(f"Server started at {host}:{port}")
         server.serve_forever()

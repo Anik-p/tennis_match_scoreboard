@@ -24,8 +24,8 @@ def load_settings() -> Settings:
         value = os.getenv(key)
         if not value:
             raise RuntimeError(
-                f"Переменная окружения {key} не задана. "
-                f"Проверь .env ('не найден: '{env_file or '.env'})"
+                f"Environment variable {key} is not set. "
+                f"Check .env (not found: '{env_file or '.env'})"
             )
         return value
 

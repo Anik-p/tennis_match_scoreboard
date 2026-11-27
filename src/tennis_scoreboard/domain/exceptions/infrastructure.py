@@ -4,24 +4,24 @@ from tennis_scoreboard.domain.exceptions.base import AppError, InfrastructureErr
 
 
 class DatabaseUnavailableError(InfrastructureError):
-    message = "База данных недоступна"
+    message = "Database unavailable"
 
 
 class DatabaseError(AppError):
-    """Базовая ошибка для всех сбоев внутри БД (500)"""
+    """Base error for all database-related failures (500)"""
 
     status_code: int = 500
-    message = "Ошибка базы данных"
+    message = "Database error"
 
 
 class DatabaseOperationError(DatabaseError):
     def __init__(self, operation: str):
-        super().__init__(f"Ошибка при выполнении операции БД: {operation}")
+        super().__init__(f"Database operation error: {operation}")
 
 
-class DatabaseValidatorError(DatabaseError):
+class DataValidatorError(InfrastructureError):
     def __init__(self, missing_file: str | None = None):
-        message = "Нет данных для валидатора"
+        message = "Validator data missing"
         if missing_file:
-            message += f". Отсутствует файл: '{missing_file}'"
+            message += f". Missing file: '{missing_file}'"
         super().__init__(message)

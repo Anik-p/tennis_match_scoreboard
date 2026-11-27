@@ -21,4 +21,5 @@ class MatchModel(Base):
     score_json: Mapped[str] = mapped_column("Score", String(500), nullable=False)
 
     def __repr__(self) -> str:
-        return f"MatchModel<ID={self.ID}, UUID={self.UUID}, Player1={self.Player1}, Player2={self.Player2}>"
+        return f"MatchModel<ID={self.ID}, UUID={self.UUID},\
+        Player1={self.Player1}, Player2={self.Player2}>"

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 
 class AppError(Exception):
-    """Базовое исключение приложения"""
+    """Basic application exception"""
 
     status_code: int = 500
-    message: str = "Внутренняя ошибка сервера"
+    message: str = "Internal server error"
 
     def __init__(self, message: str | None = None, details: str | None = None):
         self.message = message or self.message
@@ -14,33 +14,33 @@ class AppError(Exception):
 
 
 class ValidationError(AppError):
-    """Ошибки валидации входных данных (400)"""
+    """Input data validation errors (400)"""
 
     status_code: int = 400
-    message: str = "Некорректные входные данные"
+    message: str = "Invalid input data"
 
 
 class DomainError(AppError):
-    """Ошибки бизнес-логики (400)"""
+    """Business logic errors (400)"""
 
     status_code: int = 400
 
 
 class NotFoundError(DomainError):
-    """Ресурс не найден (404)"""
+    """Resource not found (404)"""
 
     status_code: int = 404
-    message: str = "Ресурс не найден"
+    message: str = "Resource not found"
 
 
 class ConflictError(DomainError):
-    """Конфликт состояния, дубликаты (409)"""
+    """State conflict, duplicates (409)"""
 
     status_code: int = 409
 
 
 class InfrastructureError(AppError):
-    """Ошибки внешних систем и инфраструктуры (503 / 500)"""
+    """Errors in external systems and infrastructure (503 / 500)"""
 
     status_code: int = 503
-    message: str = "Сервис временно недоступен"
+    message: str = "The service is temporarily unavailable"

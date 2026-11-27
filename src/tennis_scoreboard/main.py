@@ -21,16 +21,17 @@ def app_start():
     session_factory = create_session_factory(engine)
     app = create_app(session_factory)
     try:
-        logger.info("Запуск сервера...")
+        logger.info("Starting server...")
         app.run(setting.api_host, setting.api_port)
     except KeyboardInterrupt:
-        logger.info("Сервер остановлен пользователем...")
+        logger.info("Server stopped by user...")
     except SystemExit:
-        logger.info("Программа завершает свою работу...")
+        logger.info("Program is shutting down...")
     except Exception:
-        logger.exception("Произошла непредвиденная ошибка: %s")
+        logger.exception("An unexpected error occurred")
     finally:
-        logger.info("Завершение соединения")
+        logger.info("Closing connection")
+        engine.dispose()
 
 
 if __name__ == "__main__":
