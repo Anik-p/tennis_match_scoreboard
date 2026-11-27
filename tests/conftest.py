@@ -1,3 +1,4 @@
+import socket
 import threading
 import time
 from http.client import HTTPConnection
@@ -81,29 +82,63 @@ class InMemoryUoW:
         pass
 
 
+def http_request(host: str, port: int, method: str, path: str, body=None, headers=None):
+    conn = HTTPConnection(host, port, timeout=5.0)
+    try:
+        conn.request(method, path, body=body, headers=headers or {})
+        response = conn.getresponse()
+        data = response.read()
+        return response.status, dict(response.getheaders()), data
+    finally:
+        conn.close()
+
+
 @pytest.fixture(scope="module")
 def match_uuid(server):
+    host, port = server
     data = urlencode({"player1_name": "Roger Federer", "player2_name": "Rafael Nadal"})
-    server.request(
+    status, headers, body = http_request(
+        host,
+        port,
         "POST",
         "/new-match",
         body=data,
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
-    response = server.getresponse()
-    assert response.status == 303
-    location = response.getheader("Location")
-    response.read()
-    uuid = parse_qs(urlparse(location).query)["uuid"][0]
-    return uuid
+    assert status == 303
+    location = headers["Location"]
+    return parse_qs(urlparse(location).query)["uuid"][0]
 
 
 @pytest.fixture(scope="module")
 def server():
-    server_thread = threading.Thread(target=app_start, daemon=True)
-    server_thread.start()
-    time.sleep(1.5)
-    yield HTTPConnection("127.0.0.1", 8000)
+    host, port = "127.0.0.1", 8000
+    errors: list[BaseException] = []
+
+    def run():
+        try:
+            app_start()
+        except BaseException as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline:
+        if errors:
+            raise RuntimeError("Server crashed on startup") from errors[0]
+        if not thread.is_alive():
+            raise RuntimeError("Server thread exited without opening the port")
+        try:
+            with socket.create_connection((host, port), timeout=0.2):
+                break
+        except OSError:
+            time.sleep(0.05)
+    else:
+        raise TimeoutError(f"Server {host}:{port} did not start within 5 s")
+
+    yield host, port
 
 
 @pytest.fixture

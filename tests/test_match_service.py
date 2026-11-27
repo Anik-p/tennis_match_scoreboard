@@ -32,7 +32,7 @@ def test_create_match_reuses_existing_players(uow, match_service):
     [
         ("Alice", "Bob"),
         ("Nadal", "Djokovic"),
-        ("Игрок 1", "Игрок 2"),
+        ("Player One", "Player Two"),
     ],
 )
 def test_create_match_with_different_names(uow, match_service, name_p1, name_p2):
@@ -92,9 +92,9 @@ def test_award_multiple_points(uow, match_service):
 @pytest.mark.parametrize(
     "points_to_win,expected_games_p1,expected_games_p2",
     [
-        (4, 1, 0),  # 4 очка = 1 гейм
-        (8, 2, 0),  # 8 очков = 2 гейма
-        (12, 3, 0),  # 12 очков = 3 гейма
+        (4, 1, 0),  # 4 points = 1 game
+        (8, 2, 0),  # 8 points = 2 games
+        (12, 3, 0),  # 12 points = 3 games
     ],
 )
 def test_win_multiple_games(
@@ -111,7 +111,7 @@ def test_win_multiple_games(
 def test_full_match_flow(uow, match_service):
     dto = match_service.new_match(uow, "Player 1", "Player 2")
     player1 = uow.player_repo.get_by_name("Player 1")
-    # Для победы нужно: 4 очка * 6 геймов * 2 сета = 48 очков
+    # To win: 4 points * 6 games * 2 sets = 48 points
     for _ in range(48):
         dto = match_service.award_point(uow, dto.uuid, int(player1.id))
     assert dto.match_status == MatchStatus.FINISHED
@@ -123,23 +123,23 @@ def test_get_finished_matches(uow, match_service):
     player1 = uow.player_repo.get_by_name("Player 1")
     for _ in range(48):
         dto = match_service.award_point(uow, dto.uuid, int(player1.id))
-    view = match_service.get_finished_matches(uow, page=1, player_name=None)
+    view = match_service.get_finished_matches(uow, pages=1, player_name=None)
     assert view.total == 1
-    assert len(view.matchs) == 1
+    assert len(view.matches) == 1
 
 
 @pytest.mark.parametrize(
-    "page,expected_count",
+    "pages,expected_count",
     [
-        (1, 5),  # первая страница, максимум 5 матчей
-        (2, 0),  # вторая страница - пусто
+        (1, 5),  # first page, maximum 5 matches
+        (2, 0),  # second page - empty
     ],
 )
-def test_finished_matches_pagination(uow, match_service, page, expected_count):
+def test_finished_matches_pagination(uow, match_service, pages, expected_count):
     for i in range(5):
         dto = match_service.new_match(uow, f"P{i}1", f"P{i}2")
         player1 = uow.player_repo.get_by_name(f"P{i}1")
         for _ in range(48):
             dto = match_service.award_point(uow, dto.uuid, int(player1.id))
-    view = match_service.get_finished_matches(uow, page=page, player_name=None)
-    assert len(view.matchs) == expected_count
+    view = match_service.get_finished_matches(uow, pages=pages, player_name=None)
+    assert len(view.matches) == expected_count

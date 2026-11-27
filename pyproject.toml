@@ -38,4 +38,4 @@ select = ["E", "W", "F", "I", "N", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: тесты, требующие запущенную MySQL и HTTP-сервер"]
+markers = ["integration: tests requiring a running MySQL and HTTP server"]
