@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from tennis_scoreboard.domain.exceptions import (
-    DatabaseValidatorError,
+    DataValidatorError,
     IncorrectInputNameError,
     MissingRequiredFieldError,
 )
@@ -20,14 +20,14 @@ class InputValidator:
         data_en = dir_path / "data" / "en.txt"
 
         if not data_ru.exists():
-            raise DatabaseValidatorError("ru.txt")
+            raise DataValidatorError("ru.txt")
         if not data_en.exists():
-            raise DatabaseValidatorError("en.txt")
+            raise DataValidatorError("en.txt")
 
         set_words = set()
-        with open(data_ru, "r", encoding="utf-8") as f:
+        with open(data_ru, encoding="utf-8") as f:
             set_words.update([row.strip().lower() for row in f])
-        with open(data_en, "r", encoding="utf-8") as f:
+        with open(data_en, encoding="utf-8") as f:
             set_words.update([row.strip().lower() for row in f])
 
         return set_words
