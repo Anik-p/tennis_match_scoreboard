@@ -7,27 +7,22 @@ from tennis_scoreboard.domain.exceptions.base import (
 )
 
 
-class PlayerNotFoundError(NotFoundError):
-    def __init__(self, nickname: str):
-        super().__init__(f"Не удалось найти ник игрока: '{nickname}'")
-
-
 class PlayerIdNotFoundError(NotFoundError):
-    message = "Не удается найти идентификатор игрока"
+    message = "Player ID not found"
 
 
 class MatchNotFoundError(NotFoundError):
-    message = "База данных не содержит информации о текущем матче"
+    message = "Match not found in database"
 
 
 class PlayerAlreadyExistsError(ConflictError):
     def __init__(self, nickname: str):
-        super().__init__(f"Ник ('{nickname}') уже существует")
+        super().__init__(f"Player name ('{nickname}') already exists")
 
 
 class InvalidScoreTransitionError(DomainError):
     def __init__(self, error: str | None = None):
-        message = "Неожиданная ошибка при расчете счета матча"
+        message = "Unexpected score transition error"
         if error:
             message += f": {error}"
         super().__init__(message)
