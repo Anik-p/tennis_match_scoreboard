@@ -15,5 +15,5 @@ class MatchServiceProtocol(Protocol):
         self, uow: AbstractUnitOfWork, page: int, player_name: str | None
     ) -> MatchesViewDTO: ...
     def award_point(
-        self, uow: AbstractUnitOfWork, uuid: str, winner_id: str
+        self, uow: AbstractUnitOfWork, uuid: str, winner_id: int
     ) -> MatchDTO: ...
