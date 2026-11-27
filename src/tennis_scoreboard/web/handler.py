@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import logging
-
-logger = logging.getLogger(__name__)
 import mimetypes
 import shutil
 from email.utils import formatdate, parsedate_to_datetime
@@ -20,8 +18,12 @@ from tennis_scoreboard.web.response import Response
 if TYPE_CHECKING:
     from tennis_scoreboard.web.router import Router
 
+logger = logging.getLogger(__name__)
+
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def __init__(
         self,
         request,
@@ -58,8 +60,8 @@ class Handler(BaseHTTPRequestHandler):
         except AppError as err:
             response = self._error_response(err.status_code, str(err))
         except Exception:
-            logger.exception("Необработанная ошибка: %s %s", method, self.path)
-            response = self._error_response(500, "Внутренняя ошибка сервера")
+            logger.exception("Unhandled error: %s %s", method, self.path)
+            response = self._error_response(500, "Internal server error")
         self._send_response(response)
 
     def _error_response(self, status: int, message: str) -> Response:
@@ -69,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
             )
         except Exception:
             logger.exception("error.html render failed")
-            html = f"<h1>Ошибка {status}</h1><p>{message}</p>"
+            html = f"<h1>Error {status}</h1><p>{message}</p>"
         return Response.html(html, status)
 
     def _serve_static(self, url_path: str, query: str) -> None:
@@ -78,9 +80,9 @@ class Handler(BaseHTTPRequestHandler):
         file_path = (root / relative).resolve()
 
         if not file_path.is_relative_to(root):
-            return self._error_response(403, "Доступ запрещён")
+            return self._send_response(self._error_response(403, "Access denied"))
         if not file_path.is_file():
-            return self._error_response(404, "Файл не найден")
+            return self._send_response(self._error_response(404, "File not found"))
 
         versioned = "v" in parse_qs(query)
         self._serve_file(file_path, versioned=versioned)
@@ -129,13 +131,13 @@ class Handler(BaseHTTPRequestHandler):
     def get_params(self) -> dict[str, str]:
         raw = self.headers.get("Content-Length")
         if raw is None:
-            raise InfrastructureError("Отсутствует Content-Length")
+            raise InfrastructureError("Missing Content-Length")
         try:
             length = int(raw)
         except ValueError:
-            raise InfrastructureError("Некорректный Content-Length")
+            raise InfrastructureError("Invalid Content-Length") from None
         if length < 0 or length > MAX_BODY_SIZE:
-            raise InfrastructureError("Слишком большое тело запроса")
+            raise InfrastructureError("Request body too large")
 
         body = self.rfile.read(length).decode("utf-8")
         params = parse_qs(body, keep_blank_values=True)
@@ -158,12 +160,3 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
-
-    def do_OPTIONS(self) -> None:
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header(
-            "Access-Control-Allow-Headers", "Content-Type, X-Requested-With"
-        )
-        self.send_header("Access-Control-Max-Age", "86400")
-        self.end_headers()
