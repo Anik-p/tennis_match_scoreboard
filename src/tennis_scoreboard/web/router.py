@@ -20,4 +20,4 @@ class Router:
         try:
             return self.__endpoints[method][path]
         except KeyError:
-            raise NotFoundError()
+            raise NotFoundError() from None
