@@ -91,7 +91,7 @@ uv run tennis-scoreboard
 Бизнес-логика подсчета теннисных очков (геймы, сеты, тай-брейки) покрыта юнит-тестами.
 
 ```bash
-uv run pytest 
+uv run pytest -m "not integration" 
 ```
 
 Линтинг и форматирование:
