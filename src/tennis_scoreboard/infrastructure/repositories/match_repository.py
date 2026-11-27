@@ -4,12 +4,13 @@ import json
 from typing import TYPE_CHECKING
 
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import aliased, defer
+from sqlalchemy.orm import aliased
 
 from tennis_scoreboard.domain.match.entity import Match
 from tennis_scoreboard.domain.match.score import Score
 from tennis_scoreboard.infrastructure.db.models.match import MatchModel
 from tennis_scoreboard.infrastructure.db.models.player import PlayerModel
+from tennis_scoreboard.infrastructure.repositories.error_decorator import db_errors
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -20,54 +21,60 @@ class MatchRepository:
         self._session = session
 
     def add(self, match_: Match) -> None:
-        existing = self._session.execute(
-            select(MatchModel).where(MatchModel.UUID == match_.uuid)
-        ).scalar_one_or_none()
+        with db_errors("add"):
+            existing = self._session.execute(
+                select(MatchModel).where(MatchModel.UUID == match_.uuid)
+            ).scalar_one_or_none()
 
-        if existing:
-            self._update_model(existing, match_)
-        else:
-            new_model = self._to_model(match_)
-            self._session.add(new_model)
+            if existing:
+                self._update_model(existing, match_)
+            else:
+                new_model = self._to_model(match_)
+                self._session.add(new_model)
 
     def get_match_by_uuid(self, uuid: str) -> Match | None:
-        model = self._session.execute(
-            select(MatchModel).where(MatchModel.UUID == uuid)
-        ).scalar_one_or_none()
-        return self._to_domain(model) if model else None
+        with db_errors("get_match_by_uuid"):
+            model = self._session.execute(
+                select(MatchModel).where(MatchModel.UUID == uuid)
+            ).scalar_one_or_none()
+            return self._to_domain(model) if model else None
 
     def get_finished(
         self, player_name: str | None, page: int, per_page: int
     ) -> tuple[list[Match], int]:
+        with db_errors("get_finished"):
+            p1_player = aliased(PlayerModel)
+            p2_player = aliased(PlayerModel)
 
-        p1_player = aliased(PlayerModel)
-        p2_player = aliased(PlayerModel)
-
-        stmt = (
-            select(MatchModel.Player1, MatchModel.Player2, MatchModel.Winner)
-            .join(p1_player, MatchModel.Player1 == p1_player.ID)
-            .join(p2_player, MatchModel.Player2 == p2_player.ID)
-            .where(MatchModel.Winner.isnot(None))
-        )
-
-        if player_name:
-            like_f = f"%{player_name.replace('%', r'\%').replace('_', r'\_')}%"
-            stmt = stmt.where(
-                or_(
-                    p1_player.Name.like(like_f, escape="\\"),
-                    p2_player.Name.like(like_f, escape="\\"),
-                )
+            stmt = (
+                select(MatchModel.Player1, MatchModel.Player2, MatchModel.Winner)
+                .join(p1_player, MatchModel.Player1 == p1_player.ID)
+                .join(p2_player, MatchModel.Player2 == p2_player.ID)
+                .where(MatchModel.Winner.isnot(None))
             )
 
-        count_stmt = select(func.count()).select_from(stmt.subquery())
-        total = self._session.scalar(count_stmt) or 0
+            if player_name:
+                escaped = self._escape_like(player_name)
+                like_f = f"%{escaped}%"
+                stmt = stmt.where(
+                    or_(
+                        p1_player.Name.like(like_f, escape="\\"),
+                        p2_player.Name.like(like_f, escape="\\"),
+                    )
+                )
 
-        rows = self._session.execute(
-            stmt.order_by(MatchModel.ID.desc())
-            .offset((page - 1) * per_page)
-            .limit(per_page)
-        ).all()
-        return [self._row_to_match(row) for row in rows], total
+            count_stmt = select(func.count()).select_from(stmt.subquery())
+            total = self._session.scalar(count_stmt) or 0
+
+            rows = self._session.execute(
+                stmt.order_by(MatchModel.ID.desc())
+                .offset((page - 1) * per_page)
+                .limit(per_page)
+            ).all()
+            return [self._row_to_match(row) for row in rows], total
+
+    def _escape_like(self, value: str) -> str:
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     def _row_to_match(self, row: tuple) -> Match:
         player1_id, player2_id, winner_id = row
