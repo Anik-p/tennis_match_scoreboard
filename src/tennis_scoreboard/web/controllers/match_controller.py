@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from tennis_scoreboard.domain.exceptions.base import AppError
+from tennis_scoreboard.domain.exceptions import AppError, InvalidScoreTransitionError
 from tennis_scoreboard.web.response import Response
 
 if TYPE_CHECKING:
@@ -57,6 +57,11 @@ class MatchController:
 
     def award_point(self, params: dict[str, str]) -> Response:
         with self._uow_factory() as uow:
+            try:
+                int(params.get("winner_id"))
+            except ValueError:
+                raise InvalidScoreTransitionError("no winner id") from None
+
             view = self._match_service.award_point(
                 uow, params.get("uuid"), int(params.get("winner_id"))
             )
