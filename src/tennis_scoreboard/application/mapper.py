@@ -51,8 +51,8 @@ class MapperMatch:
     ) -> list[PlayersDTO]:
         dto = []
         for match_ in matchs:
-            pl1_name = players_map.get(match_.player1_id, "No data")
-            pl2_name = players_map.get(match_.player2_id, "No data")
-            winner_name = players_map.get(match_.winner_id, "No data")
+            pl1_name = players_map.get(match_.player1_id)
+            pl2_name = players_map.get(match_.player2_id)
+            winner_name = players_map.get(match_.winner_id)
             dto.append(PlayersDTO(pl1_name, pl2_name, winner_name))
         return dto

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from tennis_scoreboard.domain.enums.match_point import (
     AD_IN,
@@ -38,7 +39,7 @@ class MatchDTO:
     sets: list[int]
     games: list[int]
     points: list[str | int]
-    match_status: str
+    match_status: StrEnum
     game_status: str
 
 
